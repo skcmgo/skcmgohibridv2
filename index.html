@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKCMgo — SmartDash v4.2.0 (Jasper · Mobile Fit)</title>
+<style>
+:root{
+--bg:#f7f6ff; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e8eaf5;
+--accent:#6c7ff6; --accent-2:#8b9bff; --good:#10b981; --warn:#f59e0b; --bad:#ef4444;
+--chip:#eef2ff; --ring-1:#7c8bff; --ring-2:#b589ff; --ring-3:#9dd6f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+button,select,input{font:inherit}
+small,.small{font-size:12px;color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+
+/* Header */
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#2a2369;color:#fff;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:8px;background:#a78bfa;display:grid;place-items:center}
+h1{margin:0;font-size:16px}
+.sub{opacity:.9;font-size:12px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;gap:.35rem;align-items:center;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.25);padding:.25rem .6rem;border-radius:999px;font-size:12px}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:60px;z-index:20}
+.btn{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:8px 10px;border-radius:10px}
+select,input[type="search"],input[type="text"]{border:0;outline:none;background:transparent}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:108px;z-index:18;overflow:auto}
+.tab-btn{white-space:nowrap;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:12px;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+.view{display:none;padding:12px} .view.active{display:block}
+
+/* Grid & Cards */
+.grid{display:grid;gap:12px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.cols-4,.cols-3,.cols-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+
+/* KPI cards vektor lembut */
+.kpi{display:flex;gap:10px;align-items:center}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--chip);display:grid;place-items:center;border:1px solid var(--line)}
+.kpi .txt{line-height:1.1}
+.kpi .lbl{font-size:12px;color:var(--muted)}
+.kpi .val{font-size:22px;font-weight:800}
+
+/* Charts */
+.chart{width:100%;height:240px}
+.hbar{width:100%;height:260px}
+.rad{width:110px;height:110px}
+
+/* People / Best cards (Jasper style) */
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.people{grid-template-columns:1fr}}
+.person{display:flex;gap:10px;align-items:center}
+.avatar{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line)}
+.av-a{background:#ffe3e3;color:#b91c1c}.av-b{background:#e3fff3;color:#065f46}.av-c{background:#e3f2ff;color:#1e3a8a}
+
+/* Tables + scroll frames */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left}
+th{font-size:11px;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--card);z-index:1}
+.tbl-wrap{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* Zebra + gradiasi lembut utk enrolmen */
+#tblKelas tbody tr:nth-child(odd){background:linear-gradient(90deg,#fafbff 0%,#ffffff 70%)}
+
+/* Print */
+@media print{ header,.toolbar,.tabs,.no-print{display:none!important} .view{padding:0} }
+
+/* Theme (dark) */
+[data-theme="dark"]{
+--bg:#0d1117; --card:#131a22; --ink:#e6edf3; --muted:#9aa7b0; --line:#233044;
+--accent:#7aa2f7; --accent-2:#89abff; --chip:#0f1729;
+}
+</style>
+</head>
+<body data-theme="light" data-accent="indigo">
+
+<!-- Header -->
+<header>
+<div class="brand">
+<div class="logo">🎓</div>
+<div>
+<h1>SKCMgo — SmartDash v4.2.0 (Jasper)</h1>
+<div class="sub">Dashboard • Pentadbiran • Akademik • HEM • Kokurikulum • Arkib • Penjaga</div>
+</div>
+</div>
+<div class="header-right">
+<span class="tag">Last sync: <span id="lastUpdated" class="mono">—</span></span>
+<span class="tag">Tema:
+<select id="themeSel" class="mono" style="background:transparent;border:0;color:#fff">
+<option value="light">Light</option><option value="dark">Dark</option>
+</select>
+</span>
+<span class="tag">Accent:
+<select id="accentSel" class="mono" style="background:transparent;border:0;color:#fff">
+<option>indigo</option><option>cyan</option><option>green</option><option>amber</option><option>red</option>
+</select>
+</span>
+</div>
+</header>
+
+<!-- Data toolbar -->
+<div class="toolbar">
+<button class="btn" id="btnToggleImport">Tunjuk/Sembunyi Import</button>
+<div id="importWrap" style="display:flex;gap:8px;flex-wrap:wrap">
+<label class="chip">Import CSV <input type="file" id="fileInput" accept=".csv" multiple></label>
+<input class="chip" id="urlInput" placeholder="URL CSV (Google Sheets publish / GitHub raw)" size="36">
+<button class="btn" id="btnURL">Muat URL</button>
+<button class="btn" id="btnSave">Simpan Cache</button>
+<button class="btn" id="btnClear">Buang Cache</button>
+</div>
+<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+<span class="chip">Tahun <select id="tahunSel"></select></span>
+<span class="chip">Kelas <select id="kelasSel"></select></span>
+</div>
+<div class="small" style="width:100%">Penapis Tahun/Kelas mempengaruhi semua tab. Data kekal di peranti (localStorage/IndexedDB).</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="tabs">
+<button class="tab-btn active" data-tab="dash">Dashboard</button>
+<button class="tab-btn" data-tab="admin">Pentadbiran</button>
+<button class="tab-btn" data-tab="akad">Akademik</button>
+<button class="tab-btn" data-tab="hem">HEM</button>
+<button class="tab-btn" data-tab="koko">Kokurikulum</button>
+<button class="tab-btn" data-tab="arkib">Arkib</button>
+<button class="tab-btn" data-tab="penjaga">Penjaga</button>
+</div>
+
+<!-- VIEWS -->
+<section class="view active" id="view-dash">
+<!-- KPI -->
+<div class="grid cols-4">
+<div class="card kpi">
+<div class="ic">📚</div>
+<div class="txt"><div class="lbl">Jumlah Murid</div><div class="val mono" id="kpiTotal">0</div></div>
+</div>
+<div class="card kpi">
+<div class="ic">👦</div>
+<div class="txt"><div class="lbl">Lelaki</div><div class="val mono" id="kpiL">0</div></div>
+</div>
+<div class="card kpi">
+<div class="ic">👧</div>
+<div class="txt"><div class="lbl">Perempuan</div><div class="val mono" id="kpiP">0</div></div>
+</div>
+<div class="card kpi">
+<div class="ic">🗓️</div>
+<div class="txt"><div class="lbl">% Purata Kehadiran</div><div class="val mono" id="kpiHadir">0%</div></div>
+</div>
+</div>
+
+<!-- Donut & HBar -->
+<div class="grid cols-2" style="margin-top:12px">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<b>Student Count — Donut</b>
+<div>
+<button class="btn" onclick="printTable('tblKelas','Ringkasan Mengikut Kelas')">Cetak</button>
+<button class="btn" onclick="exportTable('tblKelas')">Eksport CSV</button>
+</div>
+</div>
+<canvas id="kelasDonut" class="chart" aria-label="donut kelas"></canvas>
+<div class="small" id="kelasLegend" style="margin-top:6px"></div>
+</div>
+<div class="card">
+<b>Student Count — Bar Mendatar</b>
+<canvas id="kelasHBar" class="hbar" aria-label="bar kelas"></canvas>
+</div>
+</div>
+
+<!-- Jadual Ringkasan Kelas -->
+<div class="card" style="margin-top:12px">
+<div class="tbl-wrap">
+<table id="tblKelas"><thead><tr><th>#</th><th>Kelas</th><th>L</th><th>P</th><th>Jumlah</th><th>Guru Kelas</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+
+<!-- Graf Kehadiran & Log Aktiviti Bulanan -->
+<div class="grid cols-2" style="margin-top:12px">
+<div class="card">
+<b>Graf Kehadiran Bulanan</b>
+<canvas id="hadirBulananChart" class="chart" aria-label="graf hadir"></canvas>
+</div>
+<div class="card">
+<b>Graf Log Aktiviti Bulanan (Kurikulum / HEM / Koko)</b>
+<canvas id="aktivitiBulananChart" class="chart" aria-label="graf aktiviti"></canvas>
+</div>
+</div>
+
+<!-- Best Students (Jasper style) -->
+<div class="card" style="margin-top:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>Highlights — Best & Most Improved</b>
+<span class="small">Berdasar markah purata, % hadir, SSDM & penyertaan koko</span>
+</div>
+<div class="people" id="bestPeople" style="margin-top:6px"></div>
+</div>
+</section>
+
+<section class="view" id="view-admin">
+<div class="grid cols-2">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>Data Staf (Guru & AKP)</b>
+<button class="btn" onclick="exportTable('tblStaf')">Eksport CSV</button>
+</div>
+<div class="tbl-wrap"><table id="tblStaf"><thead><tr><th>Nama</th><th>Jawatan</th><th>Opsyen/Subjek</th><th>Telefon</th><th>Emel</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<b>Keberadaan Harian</b>
+<div class="tbl-wrap"><table id="tblHadirGuru"><thead><tr><th>Tarikh</th><th>Nama</th><th>Status</th><th>Masa</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+<div class="card" style="margin-top:12px">
+<b>Log Aktiviti / Program</b>
+<div class="tbl-wrap"><table id="tblLog"><thead><tr><th>Tarikh</th><th>Program</th><th>Unit</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="view" id="view-akad">
+<div class="grid cols-3">
+<div class="card kpi"><div class="ic">✅</div><div class="txt"><div class="lbl">Peratus Lulus</div><div class="val mono" id="kpiLulus">0%</div></div></div>
+<div class="card kpi"><div class="ic">🏆</div><div class="txt"><div class="lbl">Subjek Tertinggi</div><div class="val mono" id="kpiTopSub">-</div></div></div>
+<div class="card kpi"><div class="ic">⭐</div><div class="txt"><div class="lbl">Murid Cemerlang</div><div class="val mono" id="kpiCemerlang">0</div></div></div>
+</div>
+<div class="grid cols-2" style="margin-top:12px">
+<div class="card">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+<span class="chip">Subjek <select id="subSel"></select></span>
+<input id="akdCari" class="chip" type="search" placeholder="Cari nama murid…">
+<button id="akdBtnTop" class="btn">Top 10</button>
+<button id="akdCetak" class="btn">Cetak Slip</button>
+</div>
+<div class="tbl-wrap"><table id="tblAkad"><thead><tr><th>Nama</th><th>Kelas</th><th>Subjek</th><th>Markah</th><th>Gred</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<b>Graf Peratus Lulus per Subjek</b>
+<canvas id="akadChart" class="chart"></canvas>
+</div>
+</div>
+</section>
+
+<section class="view" id="view-hem">
+<div class="grid cols-4">
+<div class="card kpi"><div class="ic">🍱</div><div class="txt"><div class="lbl">Penerima RMT</div><div class="val mono" id="kpiRMT">0</div></div></div>
+<div class="card kpi"><div class="ic">🎒</div><div class="txt"><div class="lbl">Bantuan/Biasiswa</div><div class="val mono" id="kpiBantuan">0</div></div></div>
+<div class="card kpi"><div class="ic">👨‍👩‍👧‍👦</div><div class="txt"><div class="lbl">Bil. Keluarga</div><div class="val mono" id="kpiKeluarga">0</div></div></div>
+<div class="card kpi"><div class="ic">🧭</div><div class="txt"><div class="lbl">Rekod Sahsiah (SSDM+)</div><div class="val mono" id="kpiSSDM">0</div></div></div>
+</div>
+<div class="grid cols-2" style="margin-top:12px">
+<div class="card"><b>Senarai RMT / Bantuan</b><div class="tbl-wrap"><table id="tblRMT"><thead><tr><th>Nama</th><th>Kelas</th><th>Jenis</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><b>Analitik Kehadiran (Ringkas)</b><div class="tbl-wrap"><table id="tblHadir"><thead><tr><th>Nama</th><th>Kelas</th><th>% Hadir</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="card" style="margin-top:12px">
+<b>Rekod Sahsiah (SSDM+)</b>
+<div class="tbl-wrap"><table id="tblSSDM"><thead><tr><th>Nama</th><th>Kelas</th><th>Klasifikasi</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="view" id="view-koko">
+<div class="grid cols-2">
+<div class="card"><b>Populariti Keahlian</b><canvas id="kokoChart" class="chart"></canvas></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>Senarai Keahlian</b>
+<input id="kokoSearch" class="chip" placeholder="Cari nama/kelas/unit…" oninput="renderKoko()">
+</div>
+<div class="tbl-wrap"><table id="tblKoko"><thead><tr><th>Nama</th><th>Kelas</th><th>Beruniform</th><th>Sukan</th><th>Kelab</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="view-arkib">
+<div class="grid cols-3">
+<div class="card"><b>Arkib Data Murid</b><div class="tbl-wrap"><table id="tblArkibMurid"><thead><tr><th>Tahun</th><th>Bil. Murid</th><th>Catatan</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><b>Arkib Aktiviti</b><div class="tbl-wrap"><table id="tblArkibAkt"><thead><tr><th>Tarikh</th><th>Program</th><th>Unit</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><b>Arkib Bantuan</b><div class="tbl-wrap"><table id="tblArkibBantuan"><thead><tr><th>Tahun</th><th>Jenis</th><th>Bil.</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+</section>
+
+<section class="view" id="view-penjaga">
+<div class="card">
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<h3>Semakan Penjaga</h3>
+<div style="display:flex;gap:8px">
+<input id="penjagaCari" class="chip" type="search" placeholder="Cari nama murid…">
+<button id="penjagaCetak" class="btn">Cetak</button>
+</div>
+</div>
+<div id="penjagaPrint" style="margin-top:8px">
+<h4>Ringkasan Murid</h4>
+<div class="tbl-wrap"><table class="kv"><tbody id="penjaga-basic"></tbody></table></div>
+<h4>Prestasi Akademik</h4>
+<div class="tbl-wrap"><table class="kv"><tbody id="penjaga-akad"></tbody></table></div>
+<h4>Kokurikulum</h4>
+<div class="tbl-wrap"><table class="kv"><tbody id="penjaga-koko"></tbody></table></div>
+<h4>SSDM</h4>
+<div class="tbl-wrap"><table class="kv"><tbody id="penjaga-ssdm"></tbody></table></div>
+<h4>Yuran / Pembelian</h4>
+<div class="tbl-wrap"><table class="kv"><tbody id="penjaga-yuran"></tbody></table></div>
+</div>
+</div>
+</section>
+
+<footer class="small no-print" style="text-align:center;padding:14px;color:var(--muted)">
+© SKCMgo — SmartDash v4.2.0 • Jasper Mobile Fit • Donut+Bar • Monthly Charts • Theme & Accent • Scroll Frames.
+</footer>
+
+<script>
+/* ====== Storage / DB ====== */
+const SKEY='skcmgo_db_v420_mb'; const CKEY='skcmgo_cfg_v420_mb';
+let DB=[]; let Filt={tahun:'',kelas:''}; let useLocal=true;
+function canUseLocalStorage(){ try{ const t='__t__'; localStorage.setItem(t,t); localStorage.removeItem(t); return true; }catch(e){ return false; } }
+useLocal = canUseLocalStorage();
+
+/* ====== Utils ====== */
+const $=q=>document.querySelector(q);
+function toast(x){ console.log('[SKCMgo]',x); }
+function pct(v){ if(typeof v==='number') return v; const s=String(v||'').replace('%',''); const n=parseFloat(s); return isNaN(n)?0:n; }
+function avg(a){ const n=a.map(p=>+p).filter(x=>!isNaN(x)); return n.length? n.reduce((p,c)=>p+c,0)/n.length : 0; }
+function distinct(a){ return [...new Set(a.filter(Boolean))]; }
+function isStudent(r){ const role=(r.ROLE||r.JAWATAN||'').toLowerCase(); if(/(guru|akp|staf|kerani|kebersihan|pengawal|security)/.test(role)) return false; const hasSignals=(r.NAMA||'')&&(r.KELAS||r.TAHUN||r.JANTINA); return hasSignals; }
+function fillTable(id, rows){ const tb=document.getElementById(id)?.querySelector('tbody'); if(!tb) return; tb.innerHTML=''; rows.forEach(r=>{ const tr=document.createElement('tr'); r.forEach(c=>{ const td=document.createElement('td'); td.textContent=(c??''); tr.appendChild(td); }); tb.appendChild(tr); }); }
+function exportTable(id){ const tbl=document.getElementById(id); if(!tbl) return; const rows=[...tbl.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>('"'+(td.textContent||'').replace(/"/g,'""')+'"')).join(',')); const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=id+'.csv'; a.click(); }
+function printTable(id,title='Cetak'){ const w=window.open('','_blank'); const css='body{font:14px system-ui;margin:16px} h2{margin:0 0 8px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ccc;padding:6px 8px} th{background:#f3f4f6}'; w.document.write(`<html><head><title>${title}</title><style>${css}</style></head><body><h2>${title}</h2>${document.getElementById(id).outerHTML}</body></html>`); w.document.close(); w.print(); }
+function printDiv(divId,title='Cetak'){ const el=document.getElementById(divId); const w=window.open('','_blank'); const css='*{box-sizing:border-box} body{font:14px system-ui;margin:16px;color:#111} .kv td{border:1px solid #ccc;padding:6px 8px} table{width:100%;border-collapse:collapse;margin:8px 0}'; w.document.write(`<html><head><title>${title}</title><style>${css}</style></head><body><h3>${title}</h3>${el.innerHTML}</body></html>`); w.document.close(); w.print(); }
+
+/* ====== CSV Parser + Alias ====== */
+function parseCSV(txt){ if(!txt) return {header:[],data:[]}; txt=String(txt).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'); const first=(txt.split('\n')[0]||'').trim();
+const cnt={c:(first.match(/,/g)||[]).length;s:(first.match(/;/g)||[]).length;t:(first.match(/\t/g)||[]).length}; let d=','; if(cnt.s>cnt.c&&cnt.s>=cnt.t) d=';'; else if(cnt.t>cnt.c&&cnt.t>=cnt.s) d='\t';
+const rows=[]; let cur='', row=[], q=false; for(let i=0;i<txt.length;i++){ const c=txt[i], n=txt[i+1];
+if(q){ if(c=='"'&&n=='"'){cur+='"'; i++;} else if(c=='"'){q=false;} else cur+=c; }
+else { if(c=='"'){q=true;} else if(c===d){ row.push(cur); cur=''; } else if(c=='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; } else cur+=c; }
+}
+if(cur.length||row.length){ row.push(cur); rows.push(row); }
+const clean=rows.filter(r=>r.some(x=>String(x).trim()!=='')).map(r=>r.map(x=>String(x).trim()));
+if(!clean.length) return {header:[],data:[]}; const header=clean[0]; const data=clean.slice(1).map(r=>Object.fromEntries(header.map((h,i)=>[h,r[i]??'']))); return {header,data};
+}
+const ALIAS={
+NAMA:['NAMA','Nama','Nama Murid','nama'], KELAS:['KELAS','Kelas','class'], TAHUN:['TAHUN','Tahun','Year'],
+JANTINA:['JANTINA','Jantina','Gender','L/P'], KEHADIR:['KEHADIR','% Kehadiran','HADIR_%'],
+RMT:['RMT'], BANTUAN:['BANTUAN','KWAMP','Biasiswa','Zakat'],
+BERUNIFORM:['BERUNIFORM'], SUKAN:['SUKAN'], KELAB:['KELAB'],
+NO_KELUARGA:['NO_KELUARGA','Keluarga_ID'], SSDM:['SSDM','Sahsiah','Rekod Sahsiah'],
+BM:['BM'], BI:['BI'], MAT:['MAT'], SAINS:['SAINS'], SUBJEK:['SUBJEK'], MARKAH:['MARKAH'], GRED:['GRED'],
+ROLE:['ROLE','Peranan','Jawatan'], NAMA_GURU:['NAMA_GURU','Nama Guru'], JAWATAN:['JAWATAN'], TELEFON:['TELEFON'], EMEL:['EMEL'],
+JAD_GURU:['JAD_GURU'], JAD_KELAS:['JAD_KELAS'], JAD_MASA:['JAD_MASA'], JAD_SUBJEK:['JAD_SUBJEK'], JAD_HARI:['JAD_HARI'],
+LOG_TARIKH:['LOG_TARIKH','Tarikh Aktiviti'], LOG_PROGRAM:['LOG_PROGRAM','Nama Program'], LOG_UNIT:['LOG_UNIT','Unit'], LOG_STATUS:['LOG_STATUS','Status'],
+HAD_TARIKH:['HAD_TARIKH','Tarikh Hadir'], HAD_NAMA:['HAD_NAMA','Nama Hadir'], HAD_STATUS:['HAD_STATUS','Status Hadir'], HAD_MASA_MULA:['HAD_MASA_MULA'], HAD_MASA_TAMAT:['HAD_MASA_TAMAT']
+};
+const mapKey=(()=>{ const m={}; Object.entries(ALIAS).forEach(([std,arr])=>{arr.forEach(a=>m[a.toLowerCase()]=std); m[std.toLowerCase()]=std;}); return m;})();
+function canonKey(h){ if(!h) return null; const k=String(h||'').toLowerCase().trim(); return mapKey[k]||null; }
+function canonicalize(records){ return records.map(row=>{ const o={}; Object.keys(row).forEach(k=>{ const kk=canonKey(k); if(!kk) return; o[kk]=row[k]; }); return o; }); }
+
+/* ====== Filters ====== */
+function hydrateFilters(){ const years=[...new Set(DB.map(x=>x.TAHUN).filter(Boolean))].sort(); const kelas=[...new Set(DB.map(x=>x.KELAS).filter(Boolean))].sort();
+$('#tahunSel').innerHTML=`<option value="">— Semua Tahun —</option>`+years.map(y=>`<option>${y}</option>`).join('');
+$('#kelasSel').innerHTML=`<option value="">— Semua Kelas —</option>`+kelas.map(k=>`<option>${k}</option>`).join('');
+$('#tahunSel').onchange=$('#kelasSel').onchange=()=>{ Filt.tahun=$('#tahunSel').value; Filt.kelas=$('#kelasSel').value; renderAll(); };
+}
+function applyFilter(rows){ return rows.filter(r=>{ const th=(r.TAHUN||'').toString(); const kl=(r.KELAS||'').toString(); return (!Filt.tahun||th===Filt.tahun) && (!Filt.kelas||kl===Filt.kelas); }); }
+
+/* ====== Basic Charts (Canvas) ====== */
+function drawBar(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const cs=getComputedStyle(document.body), ctx=c.getContext('2d'); const W=c.width=c.clientWidth||320, H=c.height=c.clientHeight||240;
+ctx.clearRect(0,0,W,H); const pad=28, n=values.length, gap=8, max=Math.max(10,...values), bw=(W-2*pad-(n-1)*gap)/Math.max(n,1);
+ctx.strokeStyle=cs.getPropertyValue('--line'); ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+ctx.fillStyle=cs.getPropertyValue('--accent');
+values.forEach((v,i)=>{ const h=(H-2*pad)*(v/Math.max(max,1)); const x=pad+i*(bw+gap), y=H-pad-h; ctx.fillRect(x,y,bw,h); });
+ctx.fillStyle=cs.getPropertyValue('--muted'); ctx.font="11px system-ui"; ctx.textAlign="center";
+labels.forEach((t,i)=>ctx.fillText(String(t).slice(0,9), pad+i*(bw+gap)+bw/2, H-8));
+});
+}
+function drawHBar(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const cs=getComputedStyle(document.body), ctx=c.getContext('2d'); const W=c.width=c.clientWidth||420, H=c.height=c.clientHeight||260;
+ctx.clearRect(0,0,W,H); const padL=90,pad=28,rowH=(H-2*pad)/Math.max(labels.length,1), max=Math.max(...values,10);
+ctx.strokeStyle=cs.getPropertyValue('--line'); ctx.strokeRect(padL,pad,W-pad-padL,H-2*pad);
+labels.forEach((lb,i)=>{ const v=+values[i]||0; const y=pad+i*rowH+rowH*0.2, h=rowH*0.6, w=(W-pad-padL-2)*v/Math.max(max,1);
+ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--accent'); ctx.fillRect(padL+1,y,w,h);
+ctx.fillStyle=cs.getPropertyValue('--ink'); ctx.font='12px system-ui'; ctx.textBaseline='middle';
+ctx.textAlign='left'; ctx.fillText(lb, 8, y+h/2); ctx.textAlign='right'; ctx.fillText(v+' org', W-10, y+h/2);
+});
+});
+}
+function drawLine(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const cs=getComputedStyle(document.body), ctx=c.getContext('2d'); const W=c.width=c.clientWidth||320, H=c.height=c.clientHeight||240;
+ctx.clearRect(0,0,W,H); const pad=30, n=values.length, max=Math.max(10,...values);
+ctx.strokeStyle=cs.getPropertyValue('--line'); ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+const step=(W-2*pad)/Math.max(n-1,1); ctx.strokeStyle=cs.getPropertyValue('--accent'); ctx.lineWidth=2; ctx.beginPath();
+values.forEach((v,i)=>{ const x=pad+i*step; const y=H-pad-(H-2*pad)*(v/Math.max(max,1)); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+ctx.fillStyle=cs.getPropertyValue('--muted'); ctx.font='11px system-ui'; labels.forEach((t,i)=>{ const x=pad+i*step; ctx.textAlign='center'; ctx.fillText(String(t).slice(0,3), x, H-8); });
+});
+}
+function drawDonut(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const ctx=c.getContext('2d'); const W=c.width=c.clientWidth||260, H=c.height=c.clientHeight||200;
+ctx.clearRect(0,0,W,H); const cx=W/2,cy=H/2,r=Math.min(W,H)*0.36, rIn=r*0.6; const sum=values.reduce((a,b)=>a+(+b||0),0)||1; let a0=-Math.PI/2;
+const cols=['#7c8bff','#b589ff','#9dd6f9','#7bdcb5','#ffd166','#60a5fa','#fb7185']; let topIdx=0, topVal=0;
+values.forEach((v,i)=>{ if(v>topVal){topVal=v; topIdx=i;} const ang=(+v||0)/sum*2*Math.PI; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.fillStyle=cols[i%cols.length]; ctx.arc(cx,cy,r,a0,a0+ang); ctx.closePath(); ctx.fill(); a0+=ang; });
+ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(cx,cy,rIn,0,2*Math.PI); ctx.fill(); ctx.globalCompositeOperation='source-over';
+const pctTop = Math.round(100*(values[topIdx]||0)/sum);
+ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink'); ctx.font='700 18px system-ui'; ctx.textAlign='center';
+ctx.fillText(pctTop+'%', cx, cy-2); ctx.font='12px system-ui'; ctx.fillText(labels[topIdx]||'', cx, cy+14);
+// legend text
+const leg = document.getElementById('kelasLegend'); if(leg){ leg.textContent = labels.map((l,i)=>`${l}: ${values[i]}`).join(' · '); }
+});
+}
+
+/* ====== THEME / ACCENT ====== */
+(function themeInit(){
+const cfg = JSON.parse(localStorage.getItem(CKEY)||'{}');
+if(cfg.theme) document.body.setAttribute('data-theme', cfg.theme);
+if(cfg.accent){ setAccent(cfg.accent); $('#accentSel').value = cfg.accent; }
+$('#themeSel').value = document.body.getAttribute('data-theme')||'light';
+$('#themeSel').onchange = e=>{ document.body.setAttribute('data-theme', e.target.value); saveCfg(); };
+$('#accentSel').onchange = e=>{ setAccent(e.target.value); saveCfg(); };
+function saveCfg(){ localStorage.setItem(CKEY, JSON.stringify({theme:document.body.getAttribute('data-theme'),accent:$('#accentSel').value})); }
+function setAccent(name){
+const root=document.documentElement;
+const map={indigo:'#6c7ff6',cyan:'#22d3ee',green:'#10b981',amber:'#f59e0b',red:'#ef4444'};
+root.style.setProperty('--accent', map[name]||'#6c7ff6');
+}
+})();
+
+/* ====== IMPORT / CACHE ====== */
+document.getElementById('btnToggleImport').onclick=()=>{ const w=$('#importWrap'); w.style.display=(w.style.display==='none'?'flex':'none'); };
+document.getElementById('btnSave').onclick=()=>{ try{ localStorage.setItem(SKEY, JSON.stringify(DB||[])); toast('Cache disimpan'); }catch(e){} };
+document.getElementById('btnClear').onclick=()=>{ if(!confirm('Buang semua data cache?')) return; localStorage.removeItem(SKEY); DB=[]; hydrateFilters(); renderAll(); };
+document.getElementById('btnURL').onclick=async()=>{ const u=$('#urlInput').value.trim(); if(!u) return alert('Masukkan URL CSV'); try{ const res=await fetch(u,{cache:'no-store'}); if(!res.ok) throw new Error(res.status); const txt=await res.text(); const {data}=parseCSV(txt); DB=DB.concat(canonicalize(data)); localStorage.setItem(SKEY, JSON.stringify(DB)); hydrateFilters(); renderAll(); }catch(e){ alert('Gagal muat URL. Guna Google Sheets (Publish to CSV) atau GitHub raw.'); } };
+document.getElementById('fileInput').addEventListener('change', async e=>{
+const files=[...e.target.files||[]]; if(!files.length) return; let added=0;
+for(const f of files){ try{ const txt=await f.text(); const {data}=parseCSV(txt); const canon=canonicalize(data); DB=DB.concat(canon); added+=canon.length; }catch(err){ console.warn('import gagal', f.name, err); } }
+localStorage.setItem(SKEY, JSON.stringify(DB)); hydrateFilters(); renderAll(); toast('Import siap · '+added+' rekod baharu'); e.target.value='';
+});
+(function restore(){ try{ const raw=localStorage.getItem(SKEY); if(raw) DB=JSON.parse(raw); }catch(e){ DB=[]; } hydrateFilters(); renderAll(); })();
+
+/* ====== NAV Tabs ====== */
+document.getElementById('tabs').addEventListener('click', (e)=>{ const b=e.target.closest('.tab-btn'); if(!b) return;
+document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.getElementById('view-'+b.dataset.tab).classList.add('active');
+});
+
+/* ====== RENDERERS ====== */
+const SUBJECT_KEYS=['BM','BI','MAT','SAINS','SEJ','AGAMA','RBT','PJK','PSV','MUZIK','BC','BT'];
+function meanScore(r){ const vals=SUBJECT_KEYS.map(k=> (r[k]!=null && String(r[k]).trim()!=='') ? +r[k] : null).filter(v=>typeof v==='number'&&!isNaN(v)); if(!vals.length) return null; return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length); }
+
+function renderDashboard(){
+const rows=applyFilter(DB).filter(isStudent);
+const sex=x=>(x||'').toString().toUpperCase().trim();
+const L=rows.filter(r=>sex(r.JANTINA)==='L').length;
+const P=rows.filter(r=>sex(r.JANTINA)==='P').length;
+const had=avg(rows.map(r=>pct(r.KEHADIR)));
+document.getElementById('kpiTotal').textContent=rows.length;
+document.getElementById('kpiL').textContent=L;
+document.getElementById('kpiP').textContent=P;
+document.getElementById('kpiHadir').textContent=isNaN(had)?'0%':Math.round(had)+'%';
+
+// Ringkasan Kelas
+const grp={}; rows.forEach(r=>{ const k=r.KELAS||'-'; (grp[k]=grp[k]||[]).push(r); });
+const list=Object.entries(grp).map(([k,a])=>{
+const l=a.filter(r=>sex(r.JANTINA)==='L').length, p=a.filter(r=>sex(r.JANTINA)==='P').length;
+const gk=(function(){ const c={}; a.map(r=>r.GURU_KELAS||'').filter(Boolean).forEach(x=>c[x]=(c[x]||0)+1); return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]?.[0]||'-'; })();
+return {kelas:k,L:l,P:p,J:l+p,GK:gk};
+}).filter(r=>r.kelas && r.kelas!=='-').sort((a,b)=>a.kelas.localeCompare(b.kelas));
+fillTable('tblKelas', list.map((r,i)=>[i+1,r.kelas,r.L,r.P,r.J,r.GK]));
+
+const labels=list.map(x=>x.kelas), vals=list.map(x=>x.J);
+drawDonut('kelasDonut', labels, vals);
+drawHBar('kelasHBar', labels, vals);
+
+// Graf Kehadiran Bulanan
+const months=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'];
+const hadRows=DB.filter(r=>r.HAD_TARIKH && isStudent(r));
+const byMonth=new Array(12).fill(0), byCount=new Array(12).fill(0);
+hadRows.forEach(r=>{ const d=new Date(r.HAD_TARIKH); if(isNaN(+d)) return; const m=d.getMonth(); const v=pct(r.KEHADIR); if(v){ byMonth[m]+=v; byCount[m]++; }});
+const avgMonth=byMonth.map((s,i)=> byCount[i]? Math.round(s/byCount[i]) : 0);
+drawLine('hadirBulananChart', months, avgMonth);
+
+// Graf Log Aktiviti Bulanan
+const logRows=DB.filter(r=>r.LOG_TARIKH);
+const buck={kur:new Array(12).fill(0), hem:new Array(12).fill(0), koko:new Array(12).fill(0)};
+logRows.forEach(r=>{ const d=new Date(r.LOG_TARIKH); if(isNaN(+d)) return; const m=d.getMonth(); const u=(r.LOG_UNIT||'').toLowerCase();
+if(/kokurikulum|koko|beruniform|kelab|sukan/.test(u)) buck.koko[m]++; else if(/hem|kebajikan|ssdm|rmt|kwamp|bantuan|kesihatan|3k|pbds|pksk/.test(u)) buck.hem[m]++; else buck.kur[m]++; });
+const totalActs=months.map((_,i)=> buck.kur[i]+buck.hem[i]+buck.koko[i]);
+drawBar('aktivitiBulananChart', months, totalActs);
+
+// Best Students (Jasper people cards)
+const students=rows;
+// Overall = meanScore + bonus SSDM + bonus koko
+function overallScore(r){
+const m=meanScore(r); if(m==null) return null;
+let bonus=0; if(/cemerlang|terpuji|baik|pujian|mithali|contoh/i.test((r.SSDM||''))) bonus+=5;
+['BERUNIFORM','SUKAN','KELAB'].forEach(k=>{ if((r[k]||'').toString().trim()) bonus+=2; });
+return Math.max(0,Math.min(100,m+bonus));
+}
+function pickBest(rows, fn){ let best=null,bv=-Infinity; rows.forEach(r=>{ const v=fn(r); if(v==null) return; if(v>bv){ bv=v; best=r; } }); return best?{row:best,val:bv}:null; }
+const bestOverall=pickBest(students, overallScore);
+const bestMarks=pickBest(students, meanScore);
+const bestAttend=pickBest(students, r=>pct(r.KEHADIR));
+const cont=$('#bestPeople'); cont.innerHTML='';
+function card(initials,bgClass,headline,sub){
+const d=document.createElement('div'); d.className='person';
+const av=document.createElement('div'); av.className='avatar '+bgClass; av.textContent=initials;
+const txt=document.createElement('div'); txt.innerHTML=`<b>${headline}</b><br><small>${sub}</small>`;
+d.append(av,txt); cont.append(d);
+}
+function ini(n){ return (n||'-').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+if(bestOverall) card(ini(bestOverall.row.NAMA),'av-c', `${Math.round(bestOverall.val)}%`, `${bestOverall.row.NAMA} · ${bestOverall.row.KELAS||'-'} · Best Overall`);
+if(bestMarks) card(ini(bestMarks.row.NAMA),'av-b', `${Math.round(bestMarks.val)}%`, `${bestMarks.row.NAMA} · ${bestMarks.row.KELAS||'-'} · Best in Marks`);
+if(bestAttend) card(ini(bestAttend.row.NAMA),'av-a', `${Math.round(bestAttend.val)}%`, `${bestAttend.row.NAMA} · ${bestAttend.row.KELAS||'-'} · Best in Attendance`);
+}
+
+function renderAdmin(){
+const rows=DB;
+const staf=rows.filter(r=> ((r.ROLE||'')+' '+(r.JAWATAN||'')+(r.NAMA_GURU||'')).toLowerCase().includes('guru'));
+fillTable('tblStaf', staf.map(r=>[r.NAMA||r.NAMA_GURU||'-', r.JAWATAN||'-', r.OPSYEN||r.SUBJEK_STAF||'-', r.TELEFON||'-', r.EMEL||'-']));
+const hadir=rows.filter(r=> r.HAD_TARIKH||r.HAD_NAMA||r.HAD_STATUS);
+fillTable('tblHadirGuru', hadir.map(r=>[ r.HAD_TARIKH||'-', r.HAD_NAMA||'-', r.HAD_STATUS||'-', ((r.HAD_MASA_MULA||'')+' - '+(r.HAD_MASA_TAMAT||''))||'-', r.HAD_CATATAN||'-' ]));
+const logs=rows.filter(r=>r.LOG_TARIKH||r.LOG_PROGRAM||r.LOG_UNIT||r.LOG_STATUS);
+fillTable('tblLog', logs.map(r=>[r.LOG_TARIKH||'-', r.LOG_PROGRAM||'-', r.LOG_UNIT||'-', r.LOG_STATUS||'-']));
+}
+
+function renderAkad(){
+const rows=applyFilter(DB).filter(isStudent);
+const availSubs=distinct(rows.flatMap(r=> SUBJECT_KEYS.filter(k => r[k] != null && String(r[k]).trim() !== '')));
+$('#subSel').innerHTML = `<option value="">— Semua —</option>` + availSubs.map(s=>`<option>${s}</option>`).join('');
+const akad=[]; rows.forEach(r=>{ const found=SUBJECT_KEYS.filter(k => r[k] != null && String(r[k]).trim()!==''); if(found.length) found.forEach(k=> akad.push({nama:r.NAMA||'-', kelas:r.KELAS||'-', subjek:k, markah:r[k], gred:(function g(m){const n=parseFloat(m); if(isNaN(n)) return ''; if(n>=85) return 'A'; if(n>=70) return 'B'; if(n>=55) return 'C'; if(n>=40) return 'D'; return 'E';})(r[k]) })); if(r.SUBJEK || r.MARKAH) akad.push({nama:r.NAMA||'-', kelas:r.KELAS||'-', subjek:r.SUBJEK||'-', markah:r.MARKAH||'', gred:r.GRED||''}); });
+function apply(){ const s=$('#subSel').value, q=($('#akdCari')?.value||'').toLowerCase(); let view=[...akad]; if(s) view=view.filter(x=>x.subjek===s); if(q) view=view.filter(x=>x.nama.toLowerCase().includes(q)); fillTable('tblAkad', view.map(r=>[r.nama,r.kelas,r.subjek,r.markah,r.gred])); const bySub=(function(){ const g={}; view.forEach(x=>{ const k=x.subjek||'-'; (g[k]=g[k]||[]).push(x); }); return g; })(); const subs=Object.keys(bySub); const passPct=subs.map(k=>{ const a=bySub[k]; const pass=a.filter(x=>(+x.markah)>=40).length; return Math.round((pass/(a.length||1))*100); }); drawBar('akadChart', subs, passPct); const overall=passPct.length? Math.round(passPct.reduce((p,c)=>p+c,0)/(passPct.length||1)) : 0; $('#kpiLulus').textContent=overall+'%'; let bestIndex=-1,bestVal=-1; for(let i=0;i<subs.length;i++){ if((passPct[i]||0)>bestVal){ bestVal=passPct[i]; bestIndex=i; } } $('#kpiTopSub').textContent=(bestIndex>=0?subs[bestIndex]:'-'); const cemerlangSet=new Set(view.filter(r => (r.gred||'').toUpperCase()==='A').map(r => (r.nama||'-')+'||'+(r.kelas||'-'))); $('#kpiCemerlang').textContent=cemerlangSet.size; }
+$('#subSel').onchange=apply; $('#akdCari').oninput=apply; $('#akdBtnTop').onclick=()=>{ const s=$('#subSel').value; let view=[...akad]; if(s) view=view.filter(x=>x.subjek===s); view.sort((a,b)=>(+b.markah||0)-(+a.markah||0)); fillTable('tblAkad', view.slice(0,10).map(r=>[r.nama,r.kelas,r.subjek,r.markah,r.gred])); };
+$('#akdCetak').onclick=()=>{ const name=($('#akdCari')?.value||'').trim(); if(!name) return alert('Taip nama murid dahulu.'); const recs=akad.filter(r=> r.nama.toLowerCase().includes(name.toLowerCase())); if(!recs.length) return alert('Nama tidak ditemui.'); const byN=(function(){ const g={}; recs.forEach(a=>{ const k=a.nama+'||'+a.kelas; (g[k]=g[k]||[]).push(a); }); return g; })(); const blocks=Object.entries(byN).map(([key,a])=>{ const [n,k]=key.split('||'); const rows=distinct(a.map(x=>x.subjek)).map(s=>{ const r=a.find(x=>x.subjek===s)||{}; return `<tr><td>${s}</td><td>${r.markah??'-'}</td><td>${r.gred??''}</td></tr>`; }).join(''); return `<div class="card"><b>${n}</b> — ${k}<div class="tbl-wrap"><table><thead><tr><th>Subjek</th><th>Markah</th><th>Gred</th></tr></thead><tbody>${rows}</tbody></table></div></div>`; }).join(''); const el=document.createElement('div'); el.innerHTML=blocks; const w=window.open('','_blank'); const css='*{box-sizing:border-box} body{font:14px system-ui;margin:16px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ccc;padding:6px 8px} th{background:#f3f4f6}'; w.document.write(`<html><head><title>Slip Akademik</title><style>${css}</style></head><body>${el.innerHTML}</body></html>`); w.document.close(); w.print(); };
+apply();
+}
+
+function renderHEM(){
+const rowsStu=applyFilter(DB).filter(isStudent);
+const low=v=>(v||'').toString().toLowerCase().trim();
+const has=v=>(v||'').toString().trim()!=='';
+const yes=v=>/(ya|y|true|1|layak|penerima|aktif|eligible)/.test(low(v));
+const no =v=>/(tidak\s*layak|tidak|tak|no|false|0|tiada|none|-)/.test(low(v));
+const rmt=rowsStu.filter(r => yes(r.RMT) || /(^|\b)rmt(\b|:)/.test(low(r.BANTUAN||'')));
+const bantuan=rowsStu.filter(r => { const b=low(r.BANTUAN||''); return /(kwamp|biasiswa|zakat|bkpu|bap|bantuan)/.test(b) || (has(b) && !no(b)); });
+const POS=/(cemerlang|terpuji|baik|sederhana|pujian|amalan|sahsiah|mithali|contoh)/i;
+const ssdmList=rowsStu.filter(r => { const s=(r.SSDM||'').toString().trim(); if(!s || /^(0|tiada|-)\s*$/i.test(s)) return false; return POS.test(s); });
+const keluarga=[...new Set(rowsStu.map(r=>r.NO_KELUARGA).filter(Boolean))].length;
+$('#kpiRMT').textContent=rmt.length; $('#kpiBantuan').textContent=bantuan.length; $('#kpiKeluarga').textContent=keluarga||0; $('#kpiSSDM').textContent=ssdmList.length;
+fillTable('tblRMT', rmt.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.RMT ? 'RMT' : (r.BANTUAN||'-'), 'Aktif' ]));
+const hadirRows=[...rowsStu].map(r=>[r.NAMA||'-', r.KELAS||'-', (pct(r.KEHADIR)||0)]).sort((a,b)=>b[2]-a[2]);
+fillTable('tblHadir', hadirRows.map(r=>[r[0], r[1], r[2]+'%']));
+fillTable('tblSSDM', ssdmList.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.SSDM||'—', r.CATATAN||'-' ]));
+}
+
+function renderKoko(){
+const q=($('#kokoSearch')?.value||'').toLowerCase();
+const rows=applyFilter(DB).filter(isStudent).filter(r=>{ if(!q) return true; const hay=[r.NAMA||'', r.KELAS||'', r.BERUNIFORM||'', r.SUKAN||'', r.KELAB||''].join(' ').toLowerCase(); return hay.includes(q); });
+const cnt={}; rows.forEach(r=>['BERUNIFORM','SUKAN','KELAB'].forEach(k=>{ const v=r[k]; if(v) cnt[v]=(cnt[v]||0)+1; }));
+const labels=Object.keys(cnt), vals=labels.map(k=>cnt[k]); drawBar('kokoChart', labels, vals);
+fillTable('tblKoko', rows.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.BERUNIFORM||'-', r.SUKAN||'-', r.KELAB||'-' ]));
+}
+
+function renderArkib(){
+const rows=applyFilter(DB).filter(isStudent);
+const byYr=(function(){ const g={}; rows.forEach(r=>{ const y=r.TAHUN||'-'; (g[y]=g[y]||[]).push(r); }); return g; })();
+fillTable('tblArkibMurid', Object.entries(byYr).map(([y,a])=>[y,a.length,'—']));
+fillTable('tblArkibAkt', []); fillTable('tblArkibBantuan', []);
+}
+
+function renderPenjaga(){
+$('#penjagaCetak').onclick=()=> printDiv('penjagaPrint','Ringkasan Murid');
+const q=($('#penjagaCari')?.value||'').toLowerCase();
+const rows=applyFilter(DB).filter(isStudent).filter(r=>(r.NAMA||'').toLowerCase().includes(q));
+const r=rows[0]||{};
+function fillKV(id, rows){ const tb=document.getElementById(id); if(!tb) return; tb.innerHTML=''; rows.forEach(rd=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${rd[0]}</td><td>${rd[1]}</td>`; tb.appendChild(tr); }); }
+fillKV('penjaga-basic', [['Nama',r.NAMA||'-'],['Kelas',r.KELAS||'-'],['Tahun',r.TAHUN||'-'],['% Kehadiran',(pct(r.KEHADIR)||0)+'%'],['Bantuan',r.RMT?'RMT':(r.BANTUAN||'-')]]);
+const f=SUBJECT_KEYS.filter(k => r[k] != null && String(r[k]).trim() !== ''); let rowsAkad=[];
+if(f.length) rowsAkad=f.map(k=>[k, r[k]||'-', (function g(m){const n=parseFloat(m); if(isNaN(n)) return ''; if(n>=85) return 'A'; if(n>=70) return 'B'; if(n>=55) return 'C'; if(n>=40) return 'D'; return 'E';})(r[k]) ]); else if(r.SUBJEK || r.MARKAH) rowsAkad=[[r.SUBJEK||'-', r.MARKAH||'-', '']];
+fillKV('penjaga-akad', rowsAkad.map(x=>[''+x[0], (x[1]??'-')+' ('+(x[2]??'')+')']));
+fillKV('penjaga-koko', [['Beruniform',r.BERUNIFORM||'-'],['Sukan',r.SUKAN||'-'],['Kelab',r.KELAB||'-']]);
+fillKV('penjaga-ssdm', [['Klasifikasi', r.SSDM||'—'],['Catatan',r.CATATAN||'-']]);
+fillKV('penjaga-yuran', [['Yuran PIBG', r.YURAN_PIBG||'-'],['Status PIBG', r.STATUS_PIBG||'-'],['Yuran Buku', r.YURAN_BUKU||'-'],['Status Buku', r.STATUS_BUKU||'-']]);
+}
+
+/* ====== Boot ====== */
+function renderAll(){ try{
+// timestamp
+const d=new Date(); document.getElementById('lastUpdated').textContent = d.toLocaleTimeString();
+renderDashboard(); renderAdmin(); renderAkad(); renderHEM(); renderKoko(); renderArkib(); renderPenjaga();
+}catch(e){ console.error(e);} }
+
+document.getElementById('penjagaCari').addEventListener('input', renderPenjaga);
+
+document.addEventListener('DOMContentLoaded', ()=> {
+// quick
+});
+
+</script>
+</body>
+</html>
